@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CBSE Science Fair: Fibonacci Solar Tree Project</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #060911;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 48px 14px;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Sticky Top Header & Jump Nav */
+    .top-header {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .title-row {
+      text-align: center;
+    }
+
+    .title-row h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #facc15;
+    }
+
+    .title-row p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-pills a {
+      text-decoration: none;
+      text-align: center;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      transition: background 0.2s ease;
+    }
+
+    .nav-pills a:hover, .nav-pills a:active {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    /* Phase Cards */
+    .phase-card {
+      background: #0d1322;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-margin-top: 115px;
+    }
+
+    .phase-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      width: fit-content;
+      background: rgba(250, 204, 21, 0.15);
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .phase-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .phase-header p {
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #000000;
+      border: 1.5px solid #2a2a2a;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .canvas-box.tall {
+      aspect-ratio: 4 / 3.4;
+      background-color: #0284c7;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .badge-left { left: 12px; }
+    .badge-right { right: 12px; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      background-color: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .slider-value {
+      color: #38bdf8;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #1e3a8a;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn-action {
+      background-color: #facc15;
+      color: #000000;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    .btn-action.active {
+      background-color: #38bdf8;
+      color: #000000;
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    select {
+      width: 100%;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Top Header & Quick Navigation -->
+    <header class="top-header">
+      <div class="title-row">
+        <h1>CBSE Science Fair: Fibonacci Solar Tree</h1>
+        <p>Using Nature's 137.5° Golden Angle to Maximize Solar Energy</p>
+      </div>
+      <nav class="nav-pills">
+        <a href="#phase1">Phase 1: Golden Angle</a>
+        <a href="#phase2">Phase 2: Solar Street Light</a>
+      </nav>
+    </header>
+
+    <!-- ==================== PHASE 1 SECTION ==================== -->
+    <section id="phase1" class="phase-card">
+      <div class="phase-header">
+        <span class="phase-tag">Phase 1 • Mathematical Proof</span>
+        <h2>Why 137.5° Prevents Overlap</h2>
+        <p>Compare standard angles (90°, 120°, 180°) that stack into overlapping spokes against the 137.5° Golden Angle that spaces 1,000 elements evenly.</p>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="spiralCanvas"></canvas>
+        <div class="badge badge-left" id="angleBadge">137.50°</div>
+        <div class="badge badge-right" id="countBadge">1000 Dots</div>
+      </div>
+
+      <div class="stats-bar">
+        <div>
+          <div class="stat-label">Current Angle</div>
+          <div class="stat-val" id="angleStat">137.50°</div>
+        </div>
+        <div>
+          <div class="stat-label">Divergence Ratio</div>
+          <div class="stat-val" id="ratioStat">0.3819</div>
+        </div>
+        <div>
+          <div class="stat-label">Packing Efficiency</div>
+          <div class="stat-val" id="effStat" style="color:#4ade80;">99.4%</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Divergence Angle</span>
+            <span class="slider-value" id="angleDisplay">137.50°</span>
+          </div>
+          <input type="range" id="angleSlider" min="0" max="360" step="0.01" value="137.5" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Number of Elements (Dots)</span>
+            <span class="slider-value" id="countDisplay">1000</span>
+          </div>
+          <input type="range" id="countSlider" min="10" max="1000" step="1" value="1000" />
+        </div>
+
+        <div class="presets">
+          <button class="btn-action" data-angle="90" onclick="setPreset(90)">90°</button>
+          <button class="btn-action" data-angle="120" onclick="setPreset(120)">120°</button>
+          <button class="btn-action active" data-angle="137.5" onclick="setPreset(137.5)">137.5° Golden</button>
+          <button class="btn-action" data-angle="180" onclick="setPreset(180)">180°</button>
+          <button class="btn-action" data-angle="360" onclick="setPreset(360)">360°</button>
+          <button class="btn-action" onclick="resetSim()">Reset</button>
+        </div>
+      </div>
+
+      <div class="scroll-hint">↓ Scroll down for Phase 2: Real-World Solar Street Light ↓</div>
+    </section>
+
+    <!-- ==================== PHASE 2 SECTION ==================== -->
+    <section id="phase2" class="phase-card">
+      <div class="phase-header">
+        <span class="phase-tag">Phase 2 • Engineering Application</span>
+        <h2>Fibonacci Solar Street Light</h2>
